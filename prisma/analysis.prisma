@@ -1,0 +1,715 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "./generated/analysis-client"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./database.sqlite"
+}
+
+model adjusted_products {
+  id            Int         @id @default(autoincrement())
+  adjustment_id Int
+  product_id    Int
+  quantity      Int
+  type          String
+  created_at    DateTime?
+  updated_at    DateTime?
+  adjustments   adjustments @relation(fields: [adjustment_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model adjustments {
+  id                Int                 @id @default(autoincrement())
+  date              DateTime
+  reference         String
+  note              String?
+  created_at        DateTime?
+  updated_at        DateTime?
+  adjusted_products adjusted_products[]
+}
+
+model categories {
+  id            Int        @id @default(autoincrement())
+  category_code String     @unique(map: "categories_category_code_unique")
+  category_name String
+  created_at    DateTime?
+  updated_at    DateTime?
+  products      products[]
+}
+
+model currencies {
+  id                 Int       @id @default(autoincrement())
+  currency_name      String
+  code               String
+  symbol             String
+  thousand_separator String
+  decimal_separator  String
+  exchange_rate      Int?
+  created_at         DateTime?
+  updated_at         DateTime?
+}
+
+model customers {
+  id             Int            @id @default(autoincrement())
+  customer_name  String
+  customer_email String
+  customer_phone String
+  city           String
+  country        String
+  address        String
+  created_at     DateTime?
+  updated_at     DateTime?
+  quotations     quotations[]
+  sale_returns   sale_returns[]
+  sales          sales[]
+}
+
+model expense_categories {
+  id                   Int        @id @default(autoincrement())
+  category_name        String
+  category_description String?
+  created_at           DateTime?
+  updated_at           DateTime?
+  expenses             expenses[]
+}
+
+model expenses {
+  id                 Int                @id @default(autoincrement())
+  category_id        Int
+  date               DateTime
+  reference          String
+  details            String?
+  amount             Int
+  created_at         DateTime?
+  updated_at         DateTime?
+  expense_categories expense_categories @relation(fields: [category_id], references: [id], onUpdate: NoAction)
+}
+
+model failed_jobs {
+  id         Int      @id @default(autoincrement())
+  uuid       String   @unique(map: "failed_jobs_uuid_unique")
+  connection String
+  queue      String
+  payload    String
+  exception  String
+  failed_at  DateTime @default(now())
+}
+
+model media {
+  id                    Int       @id @default(autoincrement())
+  model_type            String
+  model_id              Int
+  uuid                  String?   @unique(map: "media_uuid_unique")
+  collection_name       String
+  name                  String
+  file_name             String
+  mime_type             String?
+  disk                  String
+  conversions_disk      String?
+  size                  Int
+  manipulations         String
+  custom_properties     String
+  generated_conversions String
+  responsive_images     String
+  order_column          Int?
+  created_at            DateTime?
+  updated_at            DateTime?
+
+  @@index([model_type, model_id], map: "media_model_type_model_id_index")
+}
+
+model migrations {
+  id        Int    @id @default(autoincrement())
+  migration String
+  batch     Int
+}
+
+model model_has_permissions {
+  permission_id Int
+  model_type    String
+  model_id      Int
+  permissions   permissions @relation(fields: [permission_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([permission_id, model_id, model_type])
+  @@index([model_id, model_type], map: "model_has_permissions_model_id_model_type_index")
+}
+
+model model_has_roles {
+  role_id    Int
+  model_type String
+  model_id   Int
+  roles      roles  @relation(fields: [role_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([role_id, model_id, model_type])
+  @@index([model_id, model_type], map: "model_has_roles_model_id_model_type_index")
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model password_resets {
+  email      String
+  token      String
+  created_at DateTime?
+
+  @@index([email], map: "password_resets_email_index")
+  @@ignore
+}
+
+model permissions {
+  id                    Int                     @id @default(autoincrement())
+  name                  String
+  guard_name            String
+  created_at            DateTime?
+  updated_at            DateTime?
+  model_has_permissions model_has_permissions[]
+  role_has_permissions  role_has_permissions[]
+
+  @@unique([name, guard_name], map: "permissions_name_guard_name_unique")
+}
+
+model printer_settings {
+  id                       Int                       @id @default(autoincrement())
+  receipt_paper_size       String                    @default("80mm")
+  auto_print_receipt       Unsupported("tinyint(1)") @default(dbgenerated("'0'"))
+  default_receipt_printer  String?
+  print_customer_copy      Unsupported("tinyint(1)") @default(dbgenerated("'0'"))
+  receipt_copies           Int                       @default(1)
+  thermal_printer_commands String?
+  printer_profiles         String?
+  created_at               DateTime?
+  updated_at               DateTime?
+}
+
+model products {
+  id                          Int                           @id @default(autoincrement())
+  category_id                 Int
+  product_name                String
+  product_code                String?                       @unique(map: "products_product_code_unique")
+  product_barcode_symbology   String?
+  product_quantity            Int
+  product_cost                Int
+  product_price               Int
+  product_unit                String?
+  product_stock_alert         Int
+  product_order_tax           Int?
+  product_tax_type            Int?
+  product_note                String?
+  created_at                  DateTime?
+  updated_at                  DateTime?
+  product_sku                 String?                       @unique(map: "products_product_sku_unique")
+  product_gtin                String?
+  categories                  categories                    @relation(fields: [category_id], references: [id], onUpdate: NoAction)
+  purchase_details_old        purchase_details_old[]
+  purchase_return_details_old purchase_return_details_old[]
+  quotation_details_old       quotation_details_old[]
+  sale_details_old            sale_details_old[]
+  sale_return_details_old     sale_return_details_old[]
+}
+
+model purchase_details {
+  id                      Int       @id @default(autoincrement())
+  purchase_id             Int
+  product_id              Int?
+  product_name            String
+  product_sku             String?
+  quantity                Int
+  price                   Int
+  unit_price              Int
+  sub_total               Int
+  product_discount_amount Int       @default(0)
+  product_discount_type   String    @default("fixed")
+  product_tax_amount      Int       @default(0)
+  created_at              DateTime?
+  updated_at              DateTime?
+}
+
+model purchase_details_old {
+  id                      Int       @id @default(autoincrement())
+  purchase_id             Int
+  product_id              Int?
+  product_name            String
+  product_sku             String
+  quantity                Int
+  price                   Int
+  unit_price              Int
+  sub_total               Int
+  product_discount_amount Int
+  product_discount_type   String    @default("fixed")
+  product_tax_amount      Int
+  created_at              DateTime?
+  updated_at              DateTime?
+  products                products? @relation(fields: [product_id], references: [id], onUpdate: NoAction)
+  purchases               purchases @relation(fields: [purchase_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model purchase_payments {
+  id             Int       @id @default(autoincrement())
+  purchase_id    Int
+  amount         Int
+  date           DateTime
+  reference      String
+  payment_method String
+  note           String?
+  created_at     DateTime?
+  updated_at     DateTime?
+  purchases      purchases @relation(fields: [purchase_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model purchase_return_details {
+  id                      Int       @id @default(autoincrement())
+  purchase_return_id      Int
+  product_id              Int?
+  product_name            String
+  product_sku             String?
+  quantity                Int
+  price                   Int
+  unit_price              Int
+  sub_total               Int
+  product_discount_amount Int       @default(0)
+  product_discount_type   String    @default("fixed")
+  product_tax_amount      Int       @default(0)
+  created_at              DateTime?
+  updated_at              DateTime?
+}
+
+model purchase_return_details_old {
+  id                      Int              @id @default(autoincrement())
+  purchase_return_id      Int
+  product_id              Int?
+  product_name            String
+  product_sku             String
+  quantity                Int
+  price                   Int
+  unit_price              Int
+  sub_total               Int
+  product_discount_amount Int
+  product_discount_type   String           @default("fixed")
+  product_tax_amount      Int
+  created_at              DateTime?
+  updated_at              DateTime?
+  products                products?        @relation(fields: [product_id], references: [id], onUpdate: NoAction)
+  purchase_returns        purchase_returns @relation(fields: [purchase_return_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model purchase_return_payments {
+  id                 Int              @id @default(autoincrement())
+  purchase_return_id Int
+  amount             Int
+  date               DateTime
+  reference          String
+  payment_method     String
+  note               String?
+  created_at         DateTime?
+  updated_at         DateTime?
+  purchase_returns   purchase_returns @relation(fields: [purchase_return_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model purchase_returns {
+  id                          Int                           @id @default(autoincrement())
+  date                        DateTime
+  reference                   String
+  supplier_id                 Int?
+  supplier_name               String
+  tax_percentage              Int                           @default(0)
+  tax_amount                  Int                           @default(0)
+  discount_percentage         Int                           @default(0)
+  discount_amount             Int                           @default(0)
+  shipping_amount             Int                           @default(0)
+  total_amount                Int
+  paid_amount                 Int
+  due_amount                  Int
+  status                      String
+  payment_status              String
+  payment_method              String
+  note                        String?
+  created_at                  DateTime?
+  updated_at                  DateTime?
+  purchase_return_details_old purchase_return_details_old[]
+  purchase_return_payments    purchase_return_payments[]
+  suppliers                   suppliers?                    @relation(fields: [supplier_id], references: [id], onUpdate: NoAction)
+}
+
+model purchases {
+  id                   Int                    @id @default(autoincrement())
+  date                 DateTime
+  reference            String
+  supplier_id          Int?
+  supplier_name        String
+  tax_percentage       Int                    @default(0)
+  tax_amount           Int                    @default(0)
+  discount_percentage  Int                    @default(0)
+  discount_amount      Int                    @default(0)
+  shipping_amount      Int                    @default(0)
+  total_amount         Int
+  paid_amount          Int
+  due_amount           Int
+  status               String
+  payment_status       String
+  payment_method       String
+  note                 String?
+  created_at           DateTime?
+  updated_at           DateTime?
+  purchase_details_old purchase_details_old[]
+  purchase_payments    purchase_payments[]
+  suppliers            suppliers?             @relation(fields: [supplier_id], references: [id], onUpdate: NoAction)
+}
+
+model quotation_details {
+  id                      Int       @id @default(autoincrement())
+  quotation_id            Int
+  product_id              Int?
+  product_name            String
+  product_sku             String?
+  quantity                Int
+  price                   Int
+  unit_price              Int
+  sub_total               Int
+  product_discount_amount Int       @default(0)
+  product_discount_type   String    @default("fixed")
+  product_tax_amount      Int       @default(0)
+  created_at              DateTime?
+  updated_at              DateTime?
+}
+
+model quotation_details_old {
+  id                      Int        @id @default(autoincrement())
+  quotation_id            Int
+  product_id              Int?
+  product_name            String
+  product_sku             String
+  quantity                Int
+  price                   Int
+  unit_price              Int
+  sub_total               Int
+  product_discount_amount Int
+  product_discount_type   String     @default("fixed")
+  product_tax_amount      Int
+  created_at              DateTime?
+  updated_at              DateTime?
+  products                products?  @relation(fields: [product_id], references: [id], onUpdate: NoAction)
+  quotations              quotations @relation(fields: [quotation_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model quotations {
+  id                    Int                     @id @default(autoincrement())
+  date                  DateTime
+  reference             String
+  customer_id           Int?
+  customer_name         String
+  tax_percentage        Int                     @default(0)
+  tax_amount            Int                     @default(0)
+  discount_percentage   Int                     @default(0)
+  discount_amount       Int                     @default(0)
+  shipping_amount       Int                     @default(0)
+  total_amount          Int
+  status                String
+  note                  String?
+  created_at            DateTime?
+  updated_at            DateTime?
+  quotation_details_old quotation_details_old[]
+  customers             customers?              @relation(fields: [customer_id], references: [id], onUpdate: NoAction)
+}
+
+model role_has_permissions {
+  permission_id Int
+  role_id       Int
+  roles         roles       @relation(fields: [role_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  permissions   permissions @relation(fields: [permission_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([permission_id, role_id])
+}
+
+model roles {
+  id                   Int                    @id @default(autoincrement())
+  name                 String
+  guard_name           String
+  created_at           DateTime?
+  updated_at           DateTime?
+  model_has_roles      model_has_roles[]
+  role_has_permissions role_has_permissions[]
+
+  @@unique([name, guard_name], map: "roles_name_guard_name_unique")
+}
+
+model sale_details {
+  id                      Int       @id @default(autoincrement())
+  sale_id                 Int
+  product_id              Int?
+  product_name            String
+  product_sku             String?
+  quantity                Int
+  price                   Int
+  unit_price              Int
+  sub_total               Int
+  product_discount_amount Int       @default(0)
+  product_discount_type   String    @default("fixed")
+  product_tax_amount      Int       @default(0)
+  created_at              DateTime?
+  updated_at              DateTime?
+}
+
+model sale_details_old {
+  id                      Int       @id @default(autoincrement())
+  sale_id                 Int
+  product_id              Int?
+  product_name            String
+  product_sku             String
+  quantity                Int
+  price                   Int
+  unit_price              Int
+  sub_total               Int
+  product_discount_amount Int
+  product_discount_type   String    @default("fixed")
+  product_tax_amount      Int
+  created_at              DateTime?
+  updated_at              DateTime?
+  products                products? @relation(fields: [product_id], references: [id], onUpdate: NoAction)
+  sales                   sales     @relation(fields: [sale_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model sale_payments {
+  id             Int       @id @default(autoincrement())
+  sale_id        Int
+  amount         Int
+  date           DateTime
+  reference      String
+  payment_method String
+  note           String?
+  created_at     DateTime?
+  updated_at     DateTime?
+  sales          sales     @relation(fields: [sale_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model sale_return_details {
+  id                      Int       @id @default(autoincrement())
+  sale_return_id          Int
+  product_id              Int?
+  product_name            String
+  product_sku             String?
+  quantity                Int
+  price                   Int
+  unit_price              Int
+  sub_total               Int
+  product_discount_amount Int       @default(0)
+  product_discount_type   String    @default("fixed")
+  product_tax_amount      Int       @default(0)
+  created_at              DateTime?
+  updated_at              DateTime?
+}
+
+model sale_return_details_old {
+  id                      Int          @id @default(autoincrement())
+  sale_return_id          Int
+  product_id              Int?
+  product_name            String
+  product_sku             String
+  quantity                Int
+  price                   Int
+  unit_price              Int
+  sub_total               Int
+  product_discount_amount Int
+  product_discount_type   String       @default("fixed")
+  product_tax_amount      Int
+  created_at              DateTime?
+  updated_at              DateTime?
+  products                products?    @relation(fields: [product_id], references: [id], onUpdate: NoAction)
+  sale_returns            sale_returns @relation(fields: [sale_return_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model sale_return_payments {
+  id             Int          @id @default(autoincrement())
+  sale_return_id Int
+  amount         Int
+  date           DateTime
+  reference      String
+  payment_method String
+  note           String?
+  created_at     DateTime?
+  updated_at     DateTime?
+  sale_returns   sale_returns @relation(fields: [sale_return_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model sale_returns {
+  id                      Int                       @id @default(autoincrement())
+  date                    DateTime
+  reference               String
+  customer_id             Int?
+  customer_name           String
+  tax_percentage          Int                       @default(0)
+  tax_amount              Int                       @default(0)
+  discount_percentage     Int                       @default(0)
+  discount_amount         Int                       @default(0)
+  shipping_amount         Int                       @default(0)
+  total_amount            Int
+  paid_amount             Int
+  due_amount              Int
+  status                  String
+  payment_status          String
+  payment_method          String
+  note                    String?
+  created_at              DateTime?
+  updated_at              DateTime?
+  sale_return_details_old sale_return_details_old[]
+  sale_return_payments    sale_return_payments[]
+  customers               customers?                @relation(fields: [customer_id], references: [id], onUpdate: NoAction)
+}
+
+model sales {
+  id                  Int                @id @default(autoincrement())
+  date                DateTime
+  reference           String
+  customer_id         Int?
+  customer_name       String
+  tax_percentage      Int                @default(0)
+  tax_amount          Int                @default(0)
+  discount_percentage Int                @default(0)
+  discount_amount     Int                @default(0)
+  shipping_amount     Int                @default(0)
+  total_amount        Int
+  paid_amount         Int
+  due_amount          Int
+  status              String
+  payment_status      String
+  payment_method      String
+  note                String?
+  created_at          DateTime?
+  updated_at          DateTime?
+  sale_details_old    sale_details_old[]
+  sale_payments       sale_payments[]
+  customers           customers?         @relation(fields: [customer_id], references: [id], onUpdate: NoAction)
+}
+
+model scanner_settings {
+  id                 Int                       @id @default(autoincrement())
+  scanner_type       String                    @default("camera")
+  camera_settings    String?
+  usb_settings       String?
+  bluetooth_settings String?
+  beep_sound         Unsupported("tinyint(1)") @default(dbgenerated("'1'"))
+  vibration          Unsupported("tinyint(1)") @default(dbgenerated("'1'"))
+  scan_mode          String                    @default("auto")
+  scan_timeout       Int                       @default(30)
+  auto_focus         Unsupported("tinyint(1)") @default(dbgenerated("'1'"))
+  preferred_camera   String                    @default("back")
+  created_at         DateTime?
+  updated_at         DateTime?
+  external_settings  String?
+}
+
+model settings {
+  id                        Int       @id @default(autoincrement())
+  company_name              String
+  company_email             String
+  company_phone             String
+  site_logo                 String?
+  default_currency_id       Int
+  default_currency_position String
+  notification_email        String
+  footer_text               String
+  company_address           String
+  created_at                DateTime?
+  updated_at                DateTime?
+  login_logo                String?
+}
+
+model suppliers {
+  id               Int                @id @default(autoincrement())
+  supplier_name    String
+  supplier_email   String
+  supplier_phone   String
+  city             String
+  country          String
+  address          String
+  created_at       DateTime?
+  updated_at       DateTime?
+  purchase_returns purchase_returns[]
+  purchases        purchases[]
+}
+
+model thermal_printer_settings {
+  id                  Int                       @id @default(autoincrement())
+  name                String                    @default("Default Thermal Printer")
+  brand               String?
+  model               String?
+  connection_type     String                    @default("usb")
+  ip_address          String?
+  port                Int                       @default(9100)
+  bluetooth_address   String?
+  serial_port         String?
+  baud_rate           Int                       @default(115200)
+  paper_width         String                    @default("80")
+  paper_length        Int                       @default(0)
+  paper_type          String                    @default("thermal")
+  print_speed         String                    @default("2")
+  print_density       String                    @default("3")
+  character_set       String                    @default("PC437")
+  font_size           String                    @default("normal")
+  auto_cut            Unsupported("tinyint(1)") @default(dbgenerated("'1'"))
+  buzzer_enabled      Unsupported("tinyint(1)") @default(dbgenerated("'0'"))
+  esc_commands        String?
+  init_command        String?
+  cut_command         String                    @default("\\x1B\\x69")
+  cash_drawer_command String?
+  margin_left         Int                       @default(0)
+  margin_right        Int                       @default(0)
+  margin_top          Int                       @default(0)
+  margin_bottom       Int                       @default(0)
+  line_spacing        Int                       @default(20)
+  char_spacing        Int                       @default(0)
+  print_logo          Unsupported("tinyint(1)") @default(dbgenerated("'0'"))
+  header_text         String?
+  footer_text         String?
+  print_barcode       Unsupported("tinyint(1)") @default(dbgenerated("'1'"))
+  barcode_position    String                    @default("bottom")
+  is_active           Unsupported("tinyint(1)") @default(dbgenerated("'1'"))
+  is_default          Unsupported("tinyint(1)") @default(dbgenerated("'0'"))
+  capabilities        String?
+  notes               String?
+  created_at          DateTime?
+  updated_at          DateTime?
+}
+
+model units {
+  id              Int       @id @default(autoincrement())
+  name            String?
+  short_name      String?
+  operator        String?
+  operation_value Int?
+  created_at      DateTime?
+  updated_at      DateTime?
+}
+
+model uploads {
+  id         Int       @id @default(autoincrement())
+  folder     String
+  filename   String
+  created_at DateTime?
+  updated_at DateTime?
+}
+
+model user_printer_preferences {
+  id                   Int                       @id @default(autoincrement())
+  user_id              Int                       @unique(map: "user_printer_preferences_user_id_unique")
+  receipt_printer_name String?
+  receipt_paper_size   String                    @default("80mm")
+  auto_print_receipt   Unsupported("tinyint(1)") @default(dbgenerated("'0'"))
+  print_customer_copy  Unsupported("tinyint(1)") @default(dbgenerated("'0'"))
+  printer_settings     String?
+  created_at           DateTime?
+  updated_at           DateTime?
+  users                users                     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model users {
+  id                       Int                       @id @default(autoincrement())
+  name                     String
+  email                    String                    @unique(map: "users_email_unique")
+  email_verified_at        DateTime?
+  password                 String
+  is_active                Unsupported("tinyint(1)")
+  remember_token           String?
+  created_at               DateTime?
+  updated_at               DateTime?
+  avatar                   String?
+  user_printer_preferences user_printer_preferences?
+}

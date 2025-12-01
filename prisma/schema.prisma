@@ -1,0 +1,324 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  id           Int       @id @default(autoincrement())
+  categoryName String
+  categoryCode String?   @unique
+  description  String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  products     Product[]
+}
+
+model Brand {
+  id          Int       @id @default(autoincrement())
+  name        String
+  slug        String    @unique
+  image       String?
+  description String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  products    Product[]
+}
+
+model Product {
+  id                    Int                    @id @default(autoincrement())
+  categoryId            Int
+  brandId               Int?
+  productName           String
+  productCode           String?                @unique
+  productBarcode        String?
+  productSKU            String?                @unique
+  productGTIN           String?
+  productQuantity       Int
+  productCost           Int
+  productPrice          Int
+  productStockAlert     Int
+  productUnit           String                 @default("pcs")
+  productTaxType        String                 @default("exclusive")
+  productTaxAmount      Int                    @default(0)
+  productImage          String?
+  productImages         String? // SQLite doesn't support String[], store as JSON
+  productNote           String?
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+  category              Category               @relation(fields: [categoryId], references: [id])
+  brand                 Brand?                 @relation(fields: [brandId], references: [id])
+  saleDetails           SaleDetail[]
+  purchaseDetails       PurchaseDetail[]
+  adjustments           Adjustment[]
+  quotationDetails      QuotationDetail[]
+  saleReturnDetails     SaleReturnDetail[]
+  purchaseReturnDetails PurchaseReturnDetail[]
+}
+
+model Customer {
+  id              Int      @id @default(autoincrement())
+  customerName    String
+  customerEmail   String?
+  customerPhone   String?
+  customerAddress String?
+  customerCity    String?
+  customerCountry String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  sales           Sale[]
+  quotations      Quotation[]
+}
+
+model Supplier {
+  id              Int      @id @default(autoincrement())
+  supplierName    String
+  supplierCode    String?  @unique
+  supplierEmail   String?
+  supplierPhone   String?
+  supplierAddress String?
+  supplierCity    String?
+  supplierCountry String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  purchases       Purchase[]
+}
+
+model Sale {
+  id              Int           @id @default(autoincrement())
+  reference       String        @unique
+  customerId      Int?
+  customerName    String
+  saleDate        DateTime      @default(now())
+  totalAmount     Int
+  taxPercentage   Int           @default(0)
+  taxAmount       Int           @default(0)
+  discountType    String?
+  discountValue   Int           @default(0)
+  discountAmount  Int           @default(0)
+  shippingAmount  Int           @default(0)
+  paidAmount      Int           @default(0)
+  paymentStatus   String
+  paymentMethod   String
+  status          String        @default("Completed")
+  notes           String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  customer        Customer?     @relation(fields: [customerId], references: [id])
+  saleDetails     SaleDetail[]
+  salePayments    SalePayment[]
+  saleReturns     SaleReturn[]
+}
+
+model SaleDetail {
+  id          Int      @id @default(autoincrement())
+  saleId      Int
+  productId   Int
+  quantity    Int
+  unitPrice   Int
+  totalPrice  Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  sale        Sale     @relation(fields: [saleId], references: [id])
+  product     Product  @relation(fields: [productId], references: [id])
+}
+
+model SalePayment {
+  id            Int      @id @default(autoincrement())
+  saleId        Int
+  amount        Int
+  paymentDate   DateTime @default(now())
+  paymentMethod String
+  notes         String?
+  createdAt     DateTime @default(now())
+  sale          Sale     @relation(fields: [saleId], references: [id])
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  role      String   @default("staff") // admin, staff
+  image     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Purchase {
+  id              Int              @id @default(autoincrement())
+  date            DateTime
+  reference       String           @unique
+  supplierId      Int?
+  supplierName    String?
+  status          String           @default("Pending") // Pending, Completed, Cancelled
+  totalAmount     Int
+  taxPercentage   Int              @default(0)
+  taxAmount       Int              @default(0)
+  discountAmount  Int              @default(0)
+  shippingAmount  Int              @default(0)
+  notes           String?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  supplier        Supplier?        @relation(fields: [supplierId], references: [id])
+  purchaseDetails PurchaseDetail[]
+  purchaseReturns PurchaseReturn[]
+}
+
+model PurchaseDetail {
+  id         Int      @id @default(autoincrement())
+  purchaseId Int
+  productId  Int
+  quantity   Int
+  unitCost   Int
+  totalCost  Int
+  purchase   Purchase @relation(fields: [purchaseId], references: [id])
+  product    Product  @relation(fields: [productId], references: [id])
+}
+
+model Expense {
+  id           Int      @id @default(autoincrement())
+  date         DateTime
+  reference    String   @unique
+  categoryId   Int?
+  categoryName String
+  amount       Int
+  details      String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Adjustment {
+  id          Int      @id @default(autoincrement())
+  date        DateTime
+  reference   String   @unique
+  productId   Int
+  quantity    Int      // Positive for addition, negative for subtraction
+  type        String   // Addition, Subtraction
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  product     Product  @relation(fields: [productId], references: [id])
+}
+
+model Quotation {
+  id               Int               @id @default(autoincrement())
+  date             DateTime
+  reference        String            @unique
+  customerId       Int?
+  customerName     String?
+  status           String            @default("Sent") // Sent, Accepted, Rejected
+  taxPercentage    Int               @default(0)
+  taxAmount        Int               @default(0)
+  discountAmount   Int               @default(0)
+  shippingAmount   Int               @default(0)
+  totalAmount      Int
+  notes            String?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  customer         Customer?         @relation(fields: [customerId], references: [id])
+  quotationDetails QuotationDetail[]
+}
+
+model QuotationDetail {
+  id          Int       @id @default(autoincrement())
+  quotationId Int
+  productId   Int
+  quantity    Int
+  unitPrice   Int
+  subTotal    Int
+  quotation   Quotation @relation(fields: [quotationId], references: [id])
+  product     Product   @relation(fields: [productId], references: [id])
+}
+
+model Setting {
+  id        Int      @id @default(autoincrement())
+  key       String   @unique
+  value     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Currency {
+  id           Int      @id @default(autoincrement())
+  code         String   @unique
+  name         String
+  symbol       String
+  position     String   @default("before")
+  exchangeRate Float    @default(1.0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model SaleReturn {
+  id              Int                @id @default(autoincrement())
+  date            DateTime           @default(now())
+  reference       String             @unique
+  saleId          Int
+  customerId      Int?
+  customerName    String
+  totalAmount     Int
+  reason          String?
+  status          String             @default("Pending")
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  sale            Sale               @relation(fields: [saleId], references: [id])
+  returnDetails   SaleReturnDetail[]
+}
+
+model SaleReturnDetail {
+  id           Int        @id @default(autoincrement())
+  returnId     Int
+  productId    Int
+  quantity     Int
+  unitPrice    Int
+  totalPrice   Int
+  saleReturn   SaleReturn @relation(fields: [returnId], references: [id])
+  product      Product    @relation(fields: [productId], references: [id])
+}
+
+model PurchaseReturn {
+  id              Int                   @id @default(autoincrement())
+  date            DateTime              @default(now())
+  reference       String                @unique
+  purchaseId      Int
+  supplierId      Int?
+  supplierName    String
+  totalAmount     Int
+  reason          String?
+  status          String                @default("Pending")
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+  purchase        Purchase              @relation(fields: [purchaseId], references: [id])
+  returnDetails   PurchaseReturnDetail[]
+}
+
+model PurchaseReturnDetail {
+  id             Int            @id @default(autoincrement())
+  returnId       Int
+  productId      Int
+  quantity       Int
+  unitCost       Int
+  totalCost      Int
+  purchaseReturn PurchaseReturn @relation(fields: [returnId], references: [id])
+  product        Product        @relation(fields: [productId], references: [id])
+}
+
+model PrinterSettings {
+  id                  Int      @id @default(autoincrement())
+  printerName         String   @default("Default Printer")
+  connectionType      String   @default("usb") // usb, network, bluetooth
+  ipAddress           String?
+  port                Int      @default(9100)
+  paperWidth          String   @default("80mm") // 58mm, 80mm
+  autoCut             Boolean  @default(true)
+  printBarcode        Boolean  @default(true)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}

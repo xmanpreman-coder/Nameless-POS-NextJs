@@ -1,0 +1,391 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+@layer base {
+  :root {
+    /* Professional POS Color Palette */
+    --background: 0 0% 100%;
+    --foreground: 224 71.4% 4.1%;
+    --card: 0 0% 100%;
+    --card-foreground: 224 71.4% 4.1%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 224 71.4% 4.1%;
+    
+    /* Modern Blue Primary - Professional yet friendly */
+    --primary: 221.2 83.2% 53.3%;
+    --primary-foreground: 210 40% 98%;
+    
+    /* Subtle Secondary Colors */
+    --secondary: 220 14.3% 95.9%;
+    --secondary-foreground: 220.9 39.3% 11%;
+    
+    /* Muted Colors for Better Hierarchy */
+    --muted: 220 14.3% 95.9%;
+    --muted-foreground: 220 8.9% 46.1%;
+    
+    /* Accent for Interactive Elements */
+    --accent: 220 14.3% 95.9%;
+    --accent-foreground: 220.9 39.3% 11%;
+    
+    /* Error States */
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    
+    /* Success Color */
+    --success: 142.1 76.2% 36.3%;
+    --success-foreground: 355.7 100% 97.3%;
+    
+    /* Warning Color */
+    --warning: 32.5 94.6% 43.7%;
+    --warning-foreground: 210 40% 98%;
+    
+    /* Info Color */
+    --info: 199.7 89.1% 48%;
+    --info-foreground: 210 40% 98%;
+    
+    /* Borders and Inputs */
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
+    --ring: 221.2 83.2% 53.3%;
+    --radius: 0.75rem;
+    
+    /* Professional Shadows */
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  }
+
+  .dark {
+    --background: 224 71.4% 4.1%;
+    --foreground: 210 40% 98%;
+    --card: 224 71.4% 4.1%;
+    --card-foreground: 210 40% 98%;
+    --popover: 224 71.4% 4.1%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 210 40% 98%;
+    --primary-foreground: 220.9 39.3% 11%;
+    --secondary: 215 27.9% 16.9%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 215 27.9% 16.9%;
+    --muted-foreground: 217.9 10.6% 64.9%;
+    --accent: 215 27.9% 16.9%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+    --success: 142.1 70.6% 45.3%;
+    --success-foreground: 355.7 100% 97.3%;
+    --warning: 32.5 94.6% 43.7%;
+    --warning-foreground: 210 40% 98%;
+    --info: 199.7 89.1% 48%;
+    --info-foreground: 210 40% 98%;
+    --border: 215 27.9% 16.9%;
+    --input: 215 27.9% 16.9%;
+    --ring: 216 12.2% 83.9%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+  
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@layer components {
+  /* Professional Layout Components */
+  .main-layout {
+    @apply min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-50;
+  }
+  
+  .sidebar {
+    @apply bg-white border-r border-border shadow-lg;
+  }
+  
+  .content-area {
+    @apply bg-white/50 backdrop-blur-sm;
+  }
+  
+  /* Card Components */
+  .card-professional {
+    @apply bg-white rounded-xl border border-border shadow-md hover:shadow-lg transition-all duration-300;
+  }
+  
+  .card-stat {
+    @apply bg-gradient-to-r from-white to-slate-50 rounded-xl p-6 border border-border shadow-sm hover:shadow-md transition-all duration-300;
+  }
+  
+  .card-product {
+    @apply bg-white rounded-lg border border-border shadow-sm hover:shadow-md hover:border-primary/30 transition-all duration-300 cursor-pointer;
+  }
+  
+  /* Button Enhancements */
+  .btn-primary-enhanced {
+    @apply bg-gradient-to-r from-primary to-blue-600 text-white font-medium shadow-md hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200;
+  }
+  
+  .btn-secondary-enhanced {
+    @apply bg-gradient-to-r from-secondary to-slate-100 text-secondary-foreground font-medium shadow-sm hover:shadow-md transition-all duration-200;
+  }
+  
+  /* Input Components */
+  .input-professional {
+    @apply bg-white border-2 border-border rounded-lg px-4 py-3 text-sm transition-all duration-200 focus:border-primary focus:ring-2 focus:ring-primary/20;
+  }
+  
+  /* Navigation */
+  .nav-item {
+    @apply flex items-center space-x-3 px-4 py-3 rounded-lg transition-all duration-200 hover:bg-primary/5 hover:text-primary;
+  }
+  
+  .nav-item-active {
+    @apply bg-primary/10 text-primary border-r-2 border-primary;
+  }
+  
+  /* Table Enhancements */
+  .table-professional {
+    @apply bg-white rounded-xl border border-border shadow-sm overflow-hidden;
+  }
+  
+  .table-header {
+    @apply bg-slate-50 border-b border-border;
+  }
+  
+  .table-row {
+    @apply hover:bg-slate-50/50 transition-colors duration-150;
+  }
+  
+  /* Status Badges */
+  .badge-success {
+    @apply bg-green-100 text-green-800 border border-green-200;
+  }
+  
+  .badge-warning {
+    @apply bg-yellow-100 text-yellow-800 border border-yellow-200;
+  }
+  
+  .badge-danger {
+    @apply bg-red-100 text-red-800 border border-red-200;
+  }
+  
+  .badge-info {
+    @apply bg-blue-100 text-blue-800 border border-blue-200;
+  }
+  
+  /* Loading States */
+  .loading-shimmer {
+    @apply animate-pulse bg-gradient-to-r from-slate-200 via-slate-50 to-slate-200 bg-[length:200%_100%];
+    animation: shimmer 1.5s infinite;
+  }
+  
+  /* Professional Animations */
+  .fade-in {
+    @apply animate-in fade-in duration-500;
+  }
+  
+  .slide-in-right {
+    @apply animate-in slide-in-from-right-4 duration-300;
+  }
+  
+  .slide-in-bottom {
+    @apply animate-in slide-in-from-bottom-4 duration-300;
+  }
+  
+  /* Glass Effect */
+  .glass-effect {
+    @apply bg-white/80 backdrop-blur-md border border-white/20;
+  }
+  
+  /* Professional Gradients */
+  .gradient-primary {
+    @apply bg-gradient-to-r from-primary via-blue-600 to-indigo-600;
+  }
+  
+  .gradient-success {
+    @apply bg-gradient-to-r from-green-500 to-emerald-600;
+  }
+  
+  .gradient-warning {
+    @apply bg-gradient-to-r from-yellow-500 to-orange-500;
+  }
+  
+  .gradient-danger {
+    @apply bg-gradient-to-r from-red-500 to-rose-600;
+  }
+}
+
+@layer utilities {
+  /* Custom Utilities */
+  .text-balance {
+    text-wrap: balance;
+  }
+  
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Theme Variations */
+.theme-default {
+  /* Default theme - already defined in :root */
+}
+
+.theme-modern {
+  --background: 254 252 255;
+  --foreground: 55 65 81;
+  --primary: 139 92 246;
+  --primary-foreground: 255 255 255;
+  --secondary: 243 244 246;
+  --muted: 249 250 251;
+  --border: 229 231 235;
+  --card: 255 255 255;
+  --accent: 139 92 246;
+}
+
+.theme-minimal {
+  --background: 255 255 255;
+  --foreground: 17 24 39;
+  --primary: 31 41 55;
+  --primary-foreground: 255 255 255;
+  --secondary: 249 250 251;
+  --muted: 243 244 246;
+  --border: 229 231 235;
+  --card: 255 255 255;
+  --accent: 107 114 128;
+}
+
+.theme-glassmorphism {
+  --background: 248 250 252;
+  --foreground: 51 65 85;
+  --primary: 59 130 246;
+  --primary-foreground: 255 255 255;
+  --secondary: 241 245 249;
+  --muted: 248 250 252;
+  --border: 226 232 240;
+  --card: 255 255 255;
+  --accent: 14 165 233;
+}
+
+.theme-neon {
+  --background: 15 23 42;
+  --foreground: 248 250 252;
+  --primary: 34 197 94;
+  --primary-foreground: 2 6 23;
+  --secondary: 30 41 59;
+  --muted: 51 65 85;
+  --border: 71 85 105;
+  --card: 30 41 59;
+  --accent: 168 85 247;
+}
+
+/* Theme-specific body backgrounds */
+.theme-default body {
+  @apply bg-gradient-to-br from-slate-50 via-white to-slate-50;
+}
+
+.theme-modern body {
+  @apply bg-gradient-to-br from-purple-50 via-white to-pink-50;
+}
+
+.theme-minimal body {
+  @apply bg-white;
+}
+
+.theme-glassmorphism body {
+  @apply bg-gradient-to-br from-blue-50 via-cyan-50 to-slate-100;
+}
+
+.theme-neon body {
+  @apply bg-gradient-to-br from-slate-900 via-purple-900 to-slate-800;
+}
+
+/* Glassmorphism specific effects */
+.theme-glassmorphism .card-professional {
+  @apply bg-white/70 backdrop-blur-md border-white/20 shadow-xl;
+}
+
+.theme-glassmorphism .sidebar {
+  @apply bg-white/80 backdrop-blur-md border-white/30;
+}
+
+.theme-glassmorphism .glass-effect {
+  @apply bg-white/60 backdrop-blur-lg border-white/30;
+}
+
+/* Neon theme effects */
+.theme-neon .card-professional {
+  @apply bg-slate-800/90 border-slate-600 shadow-2xl shadow-purple-500/10;
+}
+
+.theme-neon .sidebar {
+  @apply bg-slate-900/95 border-slate-700;
+}
+
+.theme-neon .nav-item-active {
+  @apply bg-green-500/20 text-green-400 border-r-2 border-green-500 shadow-lg shadow-green-500/20;
+}
+
+.theme-neon .btn-primary-enhanced {
+  @apply bg-gradient-to-r from-green-500 to-emerald-500 shadow-lg shadow-green-500/25;
+}
+
+/* Modern theme enhancements */
+.theme-modern .card-professional {
+  @apply bg-white/90 backdrop-blur-sm border-purple-100 shadow-purple-100/50;
+}
+
+.theme-modern .btn-primary-enhanced {
+  @apply bg-gradient-to-r from-purple-500 to-pink-500;
+}
+
+.theme-modern .nav-item-active {
+  @apply bg-purple-500/10 text-purple-600 border-r-2 border-purple-500;
+}
+
+/* Minimal theme */
+.theme-minimal .card-professional {
+  @apply bg-white border-gray-200 shadow-sm hover:shadow-md;
+}
+
+.theme-minimal .sidebar {
+  @apply bg-white border-gray-200;
+}
+
+/* Animation keyframes */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes glow {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(34, 197, 94, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 30px rgba(34, 197, 94, 0.6);
+  }
+}
+
+.theme-neon .glow-animation {
+  animation: glow 2s ease-in-out infinite alternate;
+}
